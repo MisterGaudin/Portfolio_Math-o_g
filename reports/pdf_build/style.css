@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap');
 
 :root{
-  --paper:#fbf8f3; --ink:#1f1b16; --ink2:#5c544a; --ink3:#8a8174;
+  --paper:#ffffff; --ink:#1f1b16; --ink2:#5c544a; --ink3:#8a8174;
   --rule:#e4dccf; --card:#f3ede3;
   --bronze:#b0641f; --verd:#008f7a; --blue:#3f63b8;
   --bronze-l:#f1e0cf; --verd-l:#d6efe9; --blue-l:#dfe6f6;
