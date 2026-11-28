@@ -13,6 +13,24 @@ title = lines[0].lstrip("# ").strip()
 body_md = "\n".join(lines[1:])
 html = markdown.markdown(body_md, extensions=["tables", "sane_lists"])
 
+# --- French typography: never break between a number and its unit, nor inside « », nor before : ; ! ? ---
+NB, NNB = "\u00a0", "\u202f"
+UNITS = r"(?:%|€|\$|£|¥|M\$|Md\$|M€|Md€|k€|kg|g|ml|L|mm|cm|m|km|h|min|j|jours|mois|ans|an|semaines|pages|in|µm|°C|ex\.|exemplaires|pièces|annonces|images|fois|heures|couches|M|Md|HT|TTC)"
+def typo(t):
+    t = re.sub(r"(\d) (?=\d{3}\b)", r"\1" + NB, t)          # 2 000 -> 2 000
+    t = re.sub(r"(\d)\s+(" + UNITS + r")(?=[\s.,;:)!?»/]|$)", r"\1" + NB + r"\2", t)
+    t = re.sub(r"(\d)\s*[–-]\s*(\d)", lambda m: m.group(1) + "\u2011" + m.group(2) if False else m.group(0), t)
+    t = re.sub(r"« ", "«" + NB, t)
+    t = re.sub(r" »", NB + "»", t)
+    t = re.sub(r" ([:;!?])", NB + r"\1", t)
+    t = re.sub(r"(\d[\d\u202f,]*)–(\d)", "\\1\u2060–\u2060\\2", t)   # keep ranges like 70–80 together
+    t = re.sub(r"\b(n°|art\.|p\.|Art\.) ", r"\1" + NB, t)
+    return t
+def typo_html(h):
+    parts = re.split(r"(<[^>]+>)", h)
+    return "".join(p if p.startswith("<") else typo(p) for p in parts)
+html = typo_html(html)
+
 # reliability tags
 def tag(m):
     w = m.group(1).lower()
@@ -160,6 +178,7 @@ page = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>{H.
 {summary}
 {body}
 </body></html>"""
+page = typo_html(page)
 open(f"{OUT}/body.html", "w", encoding="utf-8").write(page)
 
 cover = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
