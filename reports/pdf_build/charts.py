@@ -71,8 +71,8 @@ def range_ladder(rows, lo, hi, ticks, w=660, label_w=200, band=None, unit="€")
 
 
 def stacked_budget():
-    data = [("Budget serré", [1550, 100, 80, 270]),
-            ("Budget médian (recommandé)", [2450, 200, 350, 500]),
+    data = [("Budget serré", [1630, 50, 80, 240]),
+            ("Budget médian (recommandé)", [2400, 200, 350, 550]),
             ("Budget complet", [3300, 300, 500, 900])]
     cols = [BR, BL, VE, "#c9bfae"]
     names = ["Sculptures", "Toiles", "Linge de table", "Transversal (photo, site, lancement)"]
@@ -102,13 +102,16 @@ def stacked_budget():
 
 
 def scenario_d():
-    parts = [("10 éditions numérotées coulées à froid", 930, BR),
-             ("2 commandes / pièces uniques", 570, BR),
+    parts = [("6 éditions numérotées (199 €)", 528, BR),
+             ("10 éditions ouvertes coulées (99 €)", 380, BR),
+             ("1 commande sur mesure (450 €)", 285, BR),
+             ("4 coffrets de 12 intailles (149 €)", 248, BR),
+             ("6 pièces « Cadeau » (59 €)", 150, BR),
              ("8 toiles en impression à la demande", 352, BL),
              ("2 toiles retouchées main", 176, BL),
              ("6 lots de serviettes en lin", 162, VE)]
     return hbars([(p[0], p[1], "", p[2]) for p in parts], w=660, label_w=230,
-                 fmt=lambda v: f"{v:g} € nets", maxv=1100)
+                 fmt=lambda v: f"{v:g} € nets", maxv=640)
 
 
 def gantt():
@@ -252,7 +255,7 @@ def three_lines():
     o.append(f'<rect x="220" y="6" width="240" height="54" rx="27" fill="{INK}"/>')
     o.append(f'<text x="340" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Cormorant Garamond, serif">Une marque, des « univers »</text>')
     o.append(f'<text x="340" y="47" text-anchor="middle" font-size="9" fill="#e9dfd0">XVIIIe français · Table à l\'antique · Cabinet hollandais</text>')
-    cards = [(20, BR, "Sculptures", "Cœur de la marque", ["Fabriquées par Thierry", "70–80 % du budget", "Mois 1", "89 € → 600 €"]),
+    cards = [(20, BR, "Sculptures", "Cœur de la marque", ["Tirages coulés par Thierry", "70–80 % du budget", "Mois 1", "45 € → 600 €"]),
              (250, BL, "Toiles", "Le mur des univers", ["Impression à la demande", "5–8 % du budget", "Mois 3–4", "69 € → 290 €"]),
              (480, VE, "Linge de table", "Panier et coffrets", ["POD, puis série France", "8–12 % du budget", "Test mois 6", "19 € → 179 €"])]
     for x, c, t, s, lines in cards:
@@ -283,3 +286,62 @@ def volumetric():
     o.append(f'<text x="20" y="{h-6}" font-size="9.5" fill="{INK2}">Poids volumétrique = longueur × largeur × hauteur (cm) ÷ 5 000. Le transporteur facture le plus élevé des deux poids : un carton ajusté fait économiser plus qu\'une remise.</text>')
     o.append("</svg>")
     return "".join(o)
+
+
+def dumbbell(rows, lo, hi, ticks, w=660, label_w=170, unit=" €"):
+    """rows: (label, open_price, numbered_price or None, color)."""
+    rh, top = 30, 26
+    h = top + len(rows) * rh + 52
+    pw = w - label_w - 30
+    X = lambda v: label_w + (v - lo) / (hi - lo) * pw
+    o = [f'<svg viewBox="0 0 {w} {h}" width="100%" role="img">']
+    for t in ticks:
+        x = X(t)
+        o.append(f'<line x1="{x:.1f}" y1="{top-6}" x2="{x:.1f}" y2="{h-48}" stroke="{RULE}"/>')
+        o.append(f'<text x="{x:.1f}" y="{h-34}" text-anchor="middle" font-size="9.5" fill="{INK3}">{t:g}{unit}</text>')
+    for i, (lab, a, b, col) in enumerate(rows):
+        y = top + i * rh + 8
+        o.append(f'<text x="{label_w-10}" y="{y+4}" text-anchor="end" font-size="10.5" fill="{INK}">{esc(lab)}</text>')
+        if b:
+            o.append(f'<line x1="{X(a):.1f}" y1="{y}" x2="{X(b):.1f}" y2="{y}" stroke="{col}" stroke-width="3" opacity=".45"/>')
+        o.append(f'<circle cx="{X(a):.1f}" cy="{y}" r="6" fill="#fff" stroke="{col}" stroke-width="2.4"/>')
+        o.append(f'<text x="{X(a):.1f}" y="{y-10}" text-anchor="middle" font-size="9.5" fill="{INK2}">{a:g} €</text>')
+        if b:
+            o.append(f'<circle cx="{X(b):.1f}" cy="{y}" r="7" fill="{col}" stroke="#fff" stroke-width="2"/>')
+            o.append(f'<text x="{X(b):.1f}" y="{y-10}" text-anchor="middle" font-size="9.5" font-weight="700" fill="{INK}">{b:g} €</text>')
+        else:
+            o.append(f'<text x="{X(a)+12:.1f}" y="{y+4}" font-size="9.5" fill="{INK3}">jamais numérotée</text>')
+    ly = h - 4
+    o.append(f'<circle cx="{label_w}" cy="{ly-4}" r="5" fill="#fff" stroke="{INK2}" stroke-width="2"/><text x="{label_w+10}" y="{ly}" font-size="9.5" fill="{INK2}">Édition ouverte</text>')
+    o.append(f'<circle cx="{label_w+120}" cy="{ly-4}" r="5.5" fill="{INK2}"/><text x="{label_w+130}" y="{ly}" font-size="9.5" fill="{INK2}">Édition numérotée (≤ 30, certificat, coffret)</text>')
+    o.append("</svg>")
+    return "".join(o)
+
+
+def persona_cards():
+    P = [("A", "L'esthète de maison de campagne", "Royaume-Uni · 45–70 ans", "80–250 £", "≈ 170 €", "≈ 30 %", BR),
+         ("B", "L'amateur de « maison classique »", "États-Unis · 40–65 ans", "150–400 $", "≈ 215 €", "≈ 10 %", BL),
+         ("C", "Le jeune « dark academia »", "18–30 ans · étudiant, locataire", "25–70 £", "≈ 50 €", "≈ 20 %", VE),
+         ("D", "Le décorateur (B2B)", "≈ 20 000 au Royaume-Uni", "200–800 £", "≈ 460 €", "≈ 5 % (15–20 % du CA)", INK2),
+         ("E", "L'acheteur de cadeau", "tout âge · diplôme, professeur, lettré", "30–90 £", "≈ 63 €", "≈ 35 %", "#c98a00")]
+    cards = []
+    for l, t, s, b, m, part, c in P:
+        cards.append(f'<div style="border:1.5px solid {c};border-radius:3mm;padding:3mm;break-inside:avoid;background:#fff">'
+                     f'<div style="display:flex;gap:2.5mm;align-items:center"><div style="width:8mm;height:8mm;border-radius:50%;background:{c};color:#fff;font:700 11pt Inter;display:flex;align-items:center;justify-content:center">{l}</div>'
+                     f'<div style="font:600 8.6pt Inter;line-height:1.2">{t}</div></div>'
+                     f'<div style="font-size:7.6pt;color:{INK2};margin:1.5mm 0 2mm">{s}</div>'
+                     f'<div style="font-family:Cormorant Garamond,serif;font-size:17pt;font-weight:700;line-height:1">{m}</div>'
+                     f'<div style="font-size:7.4pt;color:{INK2}">par commande ({b})</div>'
+                     f'<div style="font-size:7.4pt;margin-top:1.5mm"><b>Part des commandes :</b> {part}</div></div>')
+    return '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:2.5mm;margin:4mm 0">' + "".join(cards) + "</div>"
+
+
+def rights_cards():
+    cols = [("Sûr", VE, "#e8f5f1", ["Thorvaldsens Museum (photos CC0, usage commercial autorisé)", "Met et Getty (open access CC0)", "Œuvres d'après l'antique conservées hors d'Italie, modélisées par Thierry"]),
+            ("Prudence", "#c98a00", "#fdf4e0", ["Louvre, British Museum, Soane : photos réservées à l'usage non commercial", "Vatican : droits d'image revendiqués, règles 3D inconnues", "Scans 3D sous licence CC BY-NC (vente interdite)"]),
+            ("À éviter", "#b3261e", "#fbefed", ["Œuvres des musées de l'État italien (Hercule Farnèse, Vénus de Médicis…)", "Artistes morts il y a moins de 70 ans", "Noms de musées dans le nom du produit"])]
+    out = []
+    for t, c, bg, items in cols:
+        li = "".join(f"<li>{i}</li>" for i in items)
+        out.append(f'<div style="background:{bg};border-top:4px solid {c};border-radius:2mm;padding:3mm 3.5mm;break-inside:avoid"><div style="font:700 10pt Inter;color:{c};margin-bottom:1.5mm">{t}</div><ul style="font-size:8pt;margin:0;padding-left:4mm">{li}</ul></div>')
+    return '<div class="grid3" style="margin:4mm 0">' + "".join(out) + "</div>"

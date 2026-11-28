@@ -4,7 +4,7 @@ sys.path.insert(0, __file__.rsplit("/", 1)[0])
 import charts as C
 
 ROOT = "/home/user/Portfolio_Math-o_g/reports"
-SRC = f"{ROOT}/Marché art classique sculptures toiles linge.md"
+SRC = f"{ROOT}/Marché art néoclassique sculptures toiles linge.md"
 OUT = f"{ROOT}/pdf_build"
 
 md = open(SRC, encoding="utf-8").read()
@@ -30,6 +30,12 @@ def typo_html(h):
     parts = re.split(r"(<[^>]+>)", h)
     return "".join(p if p.startswith("<") else typo(p) for p in parts)
 html = typo_html(html)
+
+def widen(m):
+    t = m.group(0)
+    n = t.split("</thead>")[0].count("<th")
+    return t.replace("<table>", '<table class="wide">' if n >= 7 else "<table>", 1)
+html = re.sub(r"<table>.*?</table>", widen, html, flags=re.S)
 
 # reliability tags
 def tag(m):
@@ -64,6 +70,28 @@ END = {
  "Trois marchés de tailles": C.fig("Où se trouve l'argent de l'art", "Part des ventes mondiales d'art en 2025 (59,6 Md$, Art Basel/UBS 2026)",
         C.hbars([("États-Unis", 44, ""), ("Royaume-Uni", 18, ""), ("France", 8, ""), ("Reste du monde", 30, "")], unit=" %", maxv=55, label_w=120),
         "Les deux cibles prioritaires de Thierry concentrent plus de 60 % des dépenses mondiales d'art."),
+ "Un canon d'une vingtaine": photo("cabinet.jpg", "Le cabinet du Grand Tour : intailles en plâtre encadrées, buste d'empereur, urne et gravure de ruines"),
+ "Sûr, prudence, à éviter": C.rights_cards(),
+ "Six collections": photo("adam.jpg", "Un salon dans le goût de Robert Adam : la paire de bustes sur la cheminée, le paysage de ruines au mur"),
+ "Cinq personas chiffrés": C.persona_cards() + C.fig("Panier par commande selon le persona", "Estimation du rédacteur, en euros (1 £ ≈ 1,15 €)",
+        C.hbars([("D. Décorateur (B2B)", 460, "≈ 5 % des commandes", C.INK2), ("B. Amateur américain", 215, "≈ 10 %", C.BL),
+                 ("A. Esthète de maison de campagne", 170, "≈ 30 %", C.BR), ("E. Acheteur de cadeau", 63, "≈ 35 %", "#c98a00"),
+                 ("C. Jeune « dark academia »", 50, "≈ 20 %", C.VE)], label_w=210, maxv=680, fmt=lambda v: f"≈ {v:g} €"),
+        "Panier pondéré par la part des commandes : ≈ 125–130 €."),
+ "Cinq matières, cinq perceptions": photo("matieres.jpg", "La même pièce en plâtre, en poudre de marbre et en bronze à froid"),
+ "La matrice des prix observés": C.fig("Prix observés par matière, bustes de 15 à 40 cm", "Fourchettes relevées chez les artisans, marques et musées (résumés de recherche ; $, £ et € mélangés, ordre de grandeur)",
+        C.range_ladder([("Résine imprimée 3D (Etsy)", 24, 125, C.INK3), ("Marbre reconstitué (marques)", 61, 180, C.BL),
+                        ("Bronze à froid", 69, 310, C.BR), ("Plâtre (artisans et musées)", 75, 290, C.VE),
+                        ("Bronze véritable (cire perdue)", 450, 650, C.INK2)],
+                       0, 600, [0, 100, 200, 300, 400, 500, 600], band=(85, 129, "éditions ouvertes de Thierry")),
+        "Bronze véritable : de 450 $ à plus de 5 000 $. Aucun prix de buste en Jesmonite n'a été trouvé."),
+ "Panier moyen : environ": C.fig("Repères de panier moyen", "Montant moyen par commande, en euros (conversions approximatives)",
+        C.hbars([("Etsy, toutes catégories (2025)", 47, "51 $", C.INK3), ("Accessoires de décoration (Meta)", 61, "66 $", C.INK3),
+                 ("Articles pour la maison (Meta)", 120, "130 $", C.INK3), ("Panier pondéré des personas", 128, "estimation", C.BR),
+                 ("Avec lots, paires et coffrets", 155, "objectif", C.BR)], label_w=210, maxv=190, fmt=lambda v: f"≈ {v:g} €")),
+ "La grille de prix recommandée": C.fig("Prix recommandés par matière, buste de 25–30 cm", "Prix de référence en euros (vente UE) : édition ouverte → édition numérotée",
+        C.dumbbell([("Résine imprimée", 69, None, C.INK3), ("Plâtre patiné", 92, 189, C.VE), ("Marbre reconstitué", 99, 179, C.BL),
+                    ("Jesmonite", 109, 209, C.INK2), ("Bronze à froid", 119, 229, C.BR)], 50, 250, [50, 100, 150, 200, 250])),
  "Périodes et styles": photo("academia.jpg", "L'esthétique « bibliothèque ancienne » (dark academia) : le buste comme serre-livres"),
  "Le vrai risque de perception": '<div class="grid3">'
         '<div class="stat"><div class="n">86 %</div><div class="l">des consommateurs veulent que l\'usage de l\'IA soit déclaré (YouGov, source secondaire)</div></div>'
@@ -73,8 +101,8 @@ END = {
  "Sculptures : verrouillé": C.fig("Sculptures de 20–30 cm : la bande de prix recommandée", "Fourchettes de prix relevées (résumés de recherche, en $ ou €, ordre de grandeur)",
         C.range_ladder([("Imports génériques", 17, 35, C.INK3), ("Déco de masse (Design Toscano…)", 35, 185, C.INK3),
                         ("Répliques muséales (Parastone, Met)", 35, 360, C.BL), ("Patrimoine officiel (Musée Rodin)", 225, 608, C.BL),
-                        ("Éditions numérotées de Thierry", 180, 260, C.BR), ("Pièces uniques / commandes", 350, 600, C.BR)],
-                       0, 650, [0, 100, 200, 300, 400, 500, 600], band=(180, 260, "cœur de gamme recommandé"))),
+                        ("Éditions ouvertes coulées, Thierry", 85, 129, C.BR), ("Éditions numérotées, Thierry", 169, 269, C.BR), ("Pièces uniques / commandes", 350, 600, C.BR)],
+                       0, 650, [0, 100, 200, 300, 400, 500, 600], band=(169, 269, "cœur de gamme recommandé"))),
  "Linge de table : les musées": C.fig("Linge de table : où se placer", "Prix relevés pour un lot ou une pièce (résumés de recherche)",
         C.range_ladder([("Torchons de musées", 6, 22, C.INK3), ("Etsy / POD (souvent polyester)", 7, 50, C.INK3),
                         ("Serviettes de musées (lot)", 30, 79, C.BL), ("Lin premium (S&B, Jacquard Français)", 22, 189, C.BL),
@@ -92,12 +120,14 @@ END = {
  "Linge de table : coton ou lin": photo("linge.jpg", "« La table à l'antique » : serviettes et sets en lin imprimés de gravures, buste en centre de table"),
  "Sécurité de l'atelier": photo("atelier.jpg", "Un garage organisé : imprimante, station de lavage, extraction vers l'extérieur, protections à portée de main"),
  "Le tableau de référence": C.fig("Ce que rapporte chaque produit", "Net estimé par pièce après cotisations, frais de plateforme, marketing et réserve casse (estimations)",
-        C.hbars([("Pièce unique / commande", 285, "≈ 10 h", C.BR), ("Édition numérotée 25–30 cm", 93, "≈ 3 h", C.BR),
-                 ("Toile retouchée main 60×80", 88, "≈ 1,5–2 h", C.BL), ("Petite sculpture 15–20 cm", 47, "≈ 3–4 h", C.BR),
-                 ("Toile POD 50×70", 44, "≈ 0,5 h", C.BL), ("Lot 4 serviettes lin", 27, "≈ 0,5 h", C.VE), ("Torchon", 4, "≈ 0,1 h", C.VE)],
+        C.hbars([("Pièce unique / commande", 285, "≈ 10 h", C.BR), ("Édition numérotée coulée", 88, "≈ 3 h", C.BR),
+                 ("Toile retouchée main 60×80", 88, "≈ 1,5–2 h", C.BL), ("Coffret de 12 intailles", 62, "≈ 2 h", C.BR),
+                 ("Toile POD 50×70", 44, "≈ 0,5 h", C.BL), ("Édition ouverte coulée", 38, "≈ 1,5–2,5 h", C.BR),
+                 ("Lot 4 serviettes lin", 27, "≈ 0,5 h", C.VE), ("Pièce « Cadeau » 15–20 cm", 25, "≈ 1 h", C.BR),
+                 ("Buste en résine imprimée", 22, "≈ 3–4 h, ≈ 6 €/h", C.INK3), ("Torchon", 4, "≈ 0,1 h", C.VE)],
                 label_w=190, maxv=340, fmt=lambda v: f"≈ {v:g} €"),
-        "Le temps indiqué est celui de Thierry par pièce. La sculpture éditée rapporte environ 30 € par heure de travail."),
- "Une architecture de prix": photo("gamme.jpg", "Trois paliers : Cadeau (19–99 €), Collection (139–290 €), Atelier (350–600 € et plus)"),
+        "Le temps indiqué est celui de Thierry par pièce. Les éditions numérotées et les coffrets d'intailles rapportent environ 30 € par heure ; la résine imprimée vendue telle quelle, environ 6 €."),
+ "Une architecture de prix": photo("gamme.jpg", "Trois paliers : Cadeau (19–129 €), Collection (129–290 €), Atelier (279–600 € et plus)"),
  "Volume, carton et casse": C.fig("Le piège du poids volumétrique", "Même buste, deux cartons", C.volumetric()) +
         C.fig("Colissimo International 2026, colis de 2 kg", "Tarifs publics (résumé de recherche), hausse prévue au 1er janvier 2027",
               C.hbars([("UE et Suisse", 22.19, "", C.VE), ("Royaume-Uni", 26.19, "", C.BL), ("États-Unis (zone C)", 53.99, "", C.BR)], label_w=150, maxv=65, fmt=lambda v: f"{v:.2f} €".replace(".", ","))) +
@@ -116,7 +146,8 @@ END = {
 }
 
 HERO = {
- "1.": ("salon.jpg", "Un intérieur patrimonial où les trois gammes cohabitent"),
+ "1.": ("salon.jpg", ""),
+ "7.": ("cover.jpg", ""),
 }
 
 out = []
@@ -155,8 +186,8 @@ summary = f"""
 <div class="grid4" style="margin-bottom:5mm">
  <div class="stat"><div class="n">3 500 €</div><div class="l">budget de départ recommandé (fourchette 2 000–5 000 €)</div></div>
  <div class="stat"><div class="n">70–80 %</div><div class="l">du budget pour les sculptures, cœur de la marque</div></div>
- <div class="stat"><div class="n">≈ 5 200 €</div><div class="l">de chiffre d'affaires mensuel pour ≈ 2 000 € nets <span class="tag t-est">estimation</span></div></div>
- <div class="stat"><div class="n">18–36 mois</div><div class="l">pour atteindre un revenu de temps plein <span class="tag t-est">estimation</span></div></div>
+ <div class="stat"><div class="n">≈ 125–155 €</div><div class="l">panier moyen visé par commande, lots compris <span class="tag t-est">estimation</span></div></div>
+ <div class="stat"><div class="n">≈ 5 800 €</div><div class="l">de CA mensuel pour ≈ 2 100 € nets, en 18 à 36 mois <span class="tag t-est">estimation</span></div></div>
 </div>
 {C.three_lines()}
 {lead}
@@ -191,10 +222,10 @@ cover = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel
 .cv h1{{font-family:'Cormorant Garamond',serif;color:#fff;font-size:40pt;line-height:1.02;margin:5mm 0 4mm;font-weight:600}}
 .cv .s{{font-family:'Cormorant Garamond',serif;font-size:15pt;line-height:1.3;color:#efe3d2;max-width:140mm}}
 .cv .b{{position:absolute;left:18mm;right:18mm;bottom:16mm;color:#efe3d2;font-size:9pt;display:flex;justify-content:space-between;border-top:1px solid rgba(239,227,210,.4);padding-top:3mm}}
-</style></head><body><div class="cv"><img src="img/cover.jpg"><div class="shade"></div>
+</style></head><body><div class="cv"><img src="img/adam.jpg"><div class="shade"></div>
 <div class="t"><div class="k">Étude de marché · Novembre 2026</div>
-<h1>Sculptures, toiles<br>et linge de table<br>d'art classique</h1>
-<div class="s">Le projet de Thierry : une marque patrimoniale vendue en ligne au Royaume-Uni, aux États-Unis et en Europe. Marché, concurrence, réussites et échecs, droit, production, prix, logistique, plan de lancement.</div></div>
+<h1>Le Grand Tour,<br>du buste<br>à la table</h1>
+<div class="s">Le projet de Thierry : une maison d'objets néoclassiques (1760–1830) vendue au Royaume-Uni, aux États-Unis et en Europe. Sculptures, toiles, linge de table. Cible, panier moyen, prix par matière, concurrence, droit, production, plan de lancement.</div></div>
 <div class="b"><span>{H.escape(title)}</span><span>Rapport de recherche</span></div></div></body></html>"""
 open(f"{OUT}/cover.html", "w", encoding="utf-8").write(cover)
 print("ok", chap, "chapters", len(body) // 1000, "k chars")

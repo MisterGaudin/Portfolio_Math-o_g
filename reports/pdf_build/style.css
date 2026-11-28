@@ -52,3 +52,5 @@ svg text{font-family:Inter,sans-serif}
 .pill{display:inline-block;border:1px solid var(--rule);border-radius:10mm;padding:.4mm 2.4mm;font-size:7.6pt;margin:0 1mm 1mm 0;background:#fff}
 .hero{width:100%;height:78mm;object-fit:cover;border-radius:2mm;margin-bottom:5mm}
 .small{font-size:7.8pt;color:var(--ink2)}
+
+table.wide{font-size:7.3pt} table.wide th{font-size:6.8pt;padding:1.4mm 1.4mm} table.wide td{padding:1.4mm 1.4mm;hyphens:auto}
